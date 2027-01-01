@@ -187,6 +187,8 @@ Use approximate matching to accommodate:
 - Platform naming differences.
 - Additional hack or homebrew descriptions.
 
+For matching purposes only, normalize visually equivalent Cyrillic and Latin characters (e.g. Cyrillic `С`/`с` to Latin `C`/`c`), typographic apostrophes, quotation marks, whitespace, and dash variants in both game titles. Preserve the original schedule text unless the overlay clearly establishes a correction. Normalization alone must never trigger a schedule update.
+
 Examples of equivalent or potentially corresponding entries:
 
 | Scheduled | Stream overlay |
