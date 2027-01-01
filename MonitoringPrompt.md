@@ -535,6 +535,8 @@ Before committing, parse the proposed `Schedule.txt` with `schedule-core.js` and
 - No game has been accidentally duplicated.
 - Manual corrections are preserved.
 - Event day headings remain intact.
+- In the source text, each session has exactly one marker as its last entry. It must be `Перерыв` for every session except the final one, which ends with `Конец`.
+- The state returned by `getState(parsedSchedule, Date.now())` matches the confirmed stream observation. During gameplay, verify `current.game` and `current.participant` against the observed game and player. For a confirmed break or event ending, require `phase` to be `break` or `finished`, respectively.
 - Russian text and special characters remain correctly encoded.
 - The existing file format is preserved.
 - Every change has a clear justification.
