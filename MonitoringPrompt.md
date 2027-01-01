@@ -291,7 +291,7 @@ Additional rules:
 - Never change the current game's confirmed start time because of an overrun.
 - Only postpone entries when a fresh, reliable frame confirms the previous game is still running.
 - Do not postpone games based solely on an unavailable stream.
-- If an adjustment creates a collision with another future entry, move only the affected entries as necessary to maintain chronological order.
+- If an adjustment creates a collision, postpone each affected future entry to at least five minutes after the preceding entry. Perform all calculations using full Moscow timestamps.
 - Preserve unaffected future entries.
 - Never propagate delays into the next event day automatically.
 
@@ -454,6 +454,8 @@ The entries at 00:30, 02:10, and 04:50 belong to the October 2 event session, ev
 
 Internally use complete date and time values for calculations.
 
+Preserve each entry's calendar date unless an intentional schedule adjustment crosses midnight. Never interpret a scheduling collision as a midnight rollover.
+
 Preserve the existing event day headings when writing the file.
 
 Never sort entries solely by their `HH:MM` values.
@@ -479,13 +481,14 @@ Never force-push.
 
 ## 16. Validate every proposed change
 
-Before committing, verify that:
+Before committing, parse the proposed `Schedule.txt` with `schedule-core.js` and verify that:
 
 - Only `Schedule.txt` is being modified.
 - `SchedulePlan.txt` remains unchanged.
 - All timestamps are valid.
 - All timestamps use five-minute precision.
-- Entries remain chronologically ordered, accounting for midnight.
+- Each parsed timestamp matches its intended Moscow date and time, including the timestamps for `Перерыв` and `Конец`.
+- Each entry is at least five minutes later than the preceding entry, including across midnight.
 - Previously confirmed start times remain unchanged.
 - No scheduled games have been accidentally deleted.
 - No game has been accidentally duplicated.
