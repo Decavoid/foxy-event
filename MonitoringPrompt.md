@@ -218,6 +218,7 @@ When a transition is detected:
 3. If either timestamp is unavailable or the gap exceeds nine minutes, treat the transition time as uncertain and leave the start time unchanged.
 4. Calculate the midpoint between the two timestamps.
 5. Round the midpoint to the nearest five minutes, rounding exact ties upward.
+6. If the rounded start time of the confirmed current game is later than the current Moscow time, use the latest five-minute boundary at or before the current Moscow time instead.
 
 If confirmation requires another monitoring cycle, retain both original timestamps. Never use the later confirmation timestamp in the calculation.
 
