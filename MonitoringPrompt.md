@@ -159,7 +159,11 @@ Maintain persistent monitoring state between cycles, including:
 - Last processed GitHub revision.
 - Last automatic schedule correction.
 
-Keep this state outside the public schedule files.
+Store the monitoring state in `<state-directory>/<event-id>.json`. Configure a unique event identifier (e.g. `2027-01`) and a private, durable storage directory outside the repository, shared across all executions and preserved across restarts.
+
+Load and validate the state after acquiring the execution lock. Save any state changes atomically before releasing the lock, including changes made during skipped cycles.
+
+If the state is missing, invalid, or belongs to another event, enter observation-only mode. Resume schedule modifications only after reliably identifying the current game and successfully saving the rebuilt state. Never publish changes while persistent storage is unavailable.
 
 Use observation history to distinguish an ongoing game from a newly started game.
 
