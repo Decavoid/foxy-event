@@ -25,6 +25,8 @@ Maintain an accurate live schedule while preserving the original planned schedul
 
 ## 1. Schedule files
 
+Fetch `Schedule.txt` and `SchedulePlan.txt` **only from the `main` branch of `Decavoid/foxy-event` on GitHub**. Never use the live website as a schedule source, even if GitHub is unavailable.
+
 ### `SchedulePlan.txt`
 
 This is the original schedule prepared before the event.
@@ -505,7 +507,7 @@ At the start of each monitoring cycle, compare the latest `Schedule.txt` with th
 
 Track manually corrected fields in persistent state. Preserve them until fresh, unambiguous stream evidence establishes a subsequent change. Repeated observations of the same discrepancy do not justify reversing a manual correction.
 
-After successfully processing a revision, record its commit SHA. If the automation publishes a correction, record the verified published commit SHA instead.
+After successfully processing a revision, record its commit SHA. If the automation successfully pushes a correction, record the SHA of the pushed commit instead.
 
 Before committing:
 
@@ -587,7 +589,7 @@ Update overnight break to 03:05
 
 Combine related changes detected during the same monitoring cycle into a single commit.
 
-After committing, verify that the updated file is available on `main`.
+Treat a successful push to `main` as confirmation of publication. Do not fetch `Schedule.txt` again to verify the push or check the live website.
 
 If a commit or push fails, discard the proposed correction and reevaluate the latest schedule during the next monitoring cycle. Never blindly retry a failed publication.
 
