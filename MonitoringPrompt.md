@@ -201,6 +201,10 @@ Examples of equivalent or potentially corresponding entries:
 
 Prioritize matching by game title, then player, platform, current position in the event, and neighboring schedule entries.
 
+- Search the current event session first. Exclude previously completed games from normal matching.
+- Treat sequel numbers, Roman numerals, and distinguishing title components as significant. For example, `Mega Man 2` and `Mega Man X2` are different games. If a distinguishing component is unreadable, wait for another fresh frame.
+- Only move a game from another event session when two consecutive fresh observations clearly confirm its full title, player, and platform. Never move it based solely on title similarity.
+
 Account for the possibility that the same player appears multiple times or plays several consecutive games.
 
 Do not treat every player-name discrepancy as a new game.
