@@ -43,6 +43,7 @@
         if (date.getUTCDate() !== Number(heading[1])) throw new Error('Некорректная дата в строке ' + (lineIndex + 1));
         const id = date.toISOString().slice(0, 10);
         if (days.some(item => item.id === id)) throw new Error('Повторяется дата: ' + id);
+        if (day && id < day.id) throw new Error('Даты идут не по порядку в строке ' + (lineIndex + 1));
         day = { id, number: Number(heading[1]), month: heading[2].toLowerCase(), date: date.getTime(), slots: [] };
         days.push(day);
         rollover = 0;
@@ -92,7 +93,8 @@
       slots.push(slot);
       pendingSlot = slot;
     }
-    if (!slots.length || days.some(item => !item.slots.length)) throw new Error('Расписание не содержит игр или содержит пустой день.');
+    // A date can be announced before any of its games or start times are known.
+    if (!days.length) throw new Error('Расписание не содержит дат.');
     const players = slots.flatMap(slot => slot.participant.split('&'));
     const participantCount = new Set(players.map(name => name.trim().toLocaleLowerCase('ru')).filter(Boolean)).size;
     return { days, slots, participantCount, platforms: [...new Set(slots.map(slot => slot.platform))].sort((a, b) => a.localeCompare(b)) };
@@ -109,8 +111,9 @@
     // An open slot is uncertain, not proof that a stream is still live.
     const previous = [...slots].reverse().find(slot => slot.start <= now) || null;
     const open = !current && previous && previous.end === null ? previous : null;
-    const phase = current ? 'active' : open ? 'unknown' : next ? (previous ? 'break' : 'before') : 'finished';
-    return { current, open, next, previous, phase, focus: current || open || next || previous };
+    const pendingDay = schedule.days.find(day => !day.slots.length && (!previous || day.id > previous.dayId)) || null;
+    const phase = current ? 'active' : open ? 'unknown' : next ? (previous ? 'break' : 'before') : pendingDay ? 'pending' : 'finished';
+    return { current, open, next, previous, pendingDay, phase, focus: current || open || next || previous };
   }
 
   function slotStatus(slot, state, now) {

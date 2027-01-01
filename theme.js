@@ -1,9 +1,8 @@
-// Apply the saved/system theme before CSS paints, including direct-file previews.
+// Use the tournament palette on first visit, before CSS paints.
 (function () {
   'use strict';
 
   const storageKey = 'retro-marathon-theme';
-  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   let preference = null;
   let toggle = null;
 
@@ -18,10 +17,10 @@
   }
 
   function applyTheme() {
-    const theme = preference || (systemTheme.matches ? 'dark' : 'light');
+    const theme = preference || 'dark';
     document.documentElement.dataset.theme = theme;
     const color = document.querySelector('meta[name="theme-color"]');
-    if (color) color.content = theme === 'dark' ? '#141a12' : '#f4f3ed';
+    if (color) color.content = theme === 'dark' ? '#14120f' : '#fbf5e9';
     if (toggle) {
       const t = window.RetroI18n.t;
       toggle.setAttribute('aria-pressed', String(theme === 'dark'));
@@ -52,9 +51,6 @@
   } else {
     bindToggle();
   }
-  systemTheme.addEventListener('change', () => {
-    if (!preference) applyTheme();
-  });
   window.addEventListener('storage', event => {
     if (event.key !== storageKey && event.key !== null) return;
     preference = validPreference(event.newValue);

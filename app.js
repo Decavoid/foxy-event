@@ -2,10 +2,15 @@
   'use strict';
 
   const core = window.ScheduleCore;
-  const config = window.RETRO_SCHEDULE;
   const i18n = window.RetroI18n;
+  const config = i18n.isArchive ? window.RETRO_SCHEDULE.archive : window.RETRO_SCHEDULE;
   const t = i18n.t;
   const $ = id => document.getElementById(id);
+  if (i18n.isArchive) {
+    $('other-event').href = './index.html';
+    $('schedule-download').href = './archive/2026-10.txt';
+  }
+
   let clockFormat, timeFormat, dateFormat, shortDateFormat, weekdayFormat, programmeDateFormat;
   let schedule = null;
   let selectedDay = null;
@@ -40,16 +45,8 @@
     return escape(value.replace(/@/g, ''));
   }
 
-  function family(platform) {
-    if (['SEGA', 'Dreamcast'].includes(platform)) return 'sega';
-    if (['PC', 'DOS'].includes(platform)) return 'pc';
-    if (platform === 'Arcade') return 'arcade';
-    if (platform === 'PS1') return 'sony';
-    return 'nintendo';
-  }
-
   function badge(slot) {
-    return '<span class="platform-badge" data-family="' + family(slot.platform) + '">' + escape(slot.platform) + '</span>' + (slot.tags.length ? '<span class="platform-tag">' + escape(slot.tags.join(' · ')) + '</span>' : '');
+    return '<span class="platform-badge">' + escape(slot.platform) + '</span>' + (slot.tags.length ? '<span class="platform-tag">' + escape(slot.tags.join(' · ')) + '</span>' : '');
   }
 
   function duration(minutes) {
@@ -107,15 +104,22 @@
   }
 
   function renderTabs() {
-    $('day-tabs').innerHTML = schedule.days.map(day => {
-      const isCurrent = state.current && state.current.dayId === day.id;
-      const month = programmeDateFormat.formatToParts(day.date).find(part => part.type === 'month').value;
-      return '<button class="day-tab" type="button" data-day="' + day.id + '" aria-controls="schedule-content" aria-pressed="' + (selectedDay === day.id) + '" aria-label="' + escape(programmeDateFormat.format(day.date)) + ', ' + escape(weekdayFormat.format(day.date)) + '"><span class="day-number">' + String(day.number).padStart(2, '0') + '</span><span class="day-text">' + escape(month) + '<small>' + escape(weekdayFormat.format(day.date)) + '</small></span>' + (isCurrent ? '<span class="tab-live-dot" aria-label="' + t('liveNow') + '"></span>' : '') + '</button>';
-    }).join('') + '<button class="day-tab all-days-tab" type="button" data-day="all" aria-controls="schedule-content" aria-pressed="' + (selectedDay === 'all') + '">' + t('allDays') + ' <span aria-hidden="true">↗</span></button>';
+    if (!schedule.slots.length) return;
+    function tab(value, text, label, live) {
+      return '<button class="day-tab" type="button" data-day="' + value + '" aria-controls="schedule-content" aria-pressed="' + (selectedDay === value) + '" aria-label="' + escape(label) + '">' +
+        escape(text) + (live ? '<span class="tab-live-dot" aria-hidden="true"></span>' : '') + '</button>';
+    }
+    $('day-tabs').innerHTML = tab('all', t('allDays'), t('allDays')) + schedule.days.map(day => {
+      const date = programmeDateFormat.format(day.date);
+      const live = state.current?.dayId === day.id;
+      const label = date + ', ' + weekdayFormat.format(day.date) + (live ? ', ' + t('liveNow') : '');
+      return tab(day.id, date, label, live);
+    }).join('');
   }
 
   function renderStreamBanner() {
     const titles = {
+      pending: 'streamTitle',
       active: 'streamActive',
       before: 'streamBefore',
       break: 'streamEnded',
@@ -130,42 +134,55 @@
         ? t('nextStream', { date: dateLabel(state.next.start), time: timeFormat.format(state.next.start) })
         : state.open
           ? t('lastEndMissing')
-          : t('marathonFinished');
+          : t(state.phase === 'pending' ? 'streamDescription' : 'marathonFinished');
     $('stream-countdown').hidden = !!state.current || !state.next;
     $('stream-countdown').textContent = '';
   }
 
   function renderBroadcast() {
     renderStreamBanner();
+    $('slot-announcement').textContent = state.current ? t('currentAnnouncement', { number: state.current.numberInDay, participant: state.current.participant, game: state.current.game }) : state.open ? t('unknownAnnouncement', { participant: state.open.participant }) : $('stream-status').textContent + '. ' + $('stream-description').textContent;
+    $('jump-label').textContent = t(state.current ? 'jumpCurrent' : state.next ? 'jumpNext' : 'jumpLast');
+    $('jump-live-dot').hidden = !state.current;
+    $('jump-current').disabled = !state.focus;
+
+    // The date board and stream banner cover the pre-announcement and archive views.
     const current = state.current || state.open;
+    $('broadcast').hidden = !current && !state.next;
+    if ($('broadcast').hidden) {
+      $('broadcast').innerHTML = '';
+      return;
+    }
     const isUnknown = state.phase === 'unknown';
     let nowCard;
-    const decoration = '<svg class="now-decoration" viewBox="0 0 88 64" fill="currentColor" aria-hidden="true"><path d="M16 0h8v8h-8zM64 0h8v8h-8zM24 8h8v8h-8zM56 8h8v8h-8zM16 16h56v8H16zM8 24h16v8H8zM32 24h24v8H32zM64 24h16v8H64zM0 32h88v8H0zM0 40h8v16H0zM16 40h56v8H16zM80 40h8v16h-8zM16 48h8v8h-8zM64 48h8v8h-8zM24 56h16v8H24zM48 56h16v8H48z"/></svg>';
     if (current) {
-      nowCard = '<article class="now-card ' + (isUnknown ? 'is-unknown' : 'is-live') + '"><p class="eyebrow"><span class="live-dot"></span><span>' + (isUnknown ? t('lastScheduledGame') : t('currentGame', { number: current.numberInDay })) + '</span></p><h2>' + prettyParticipant(current.participant) + '</h2><p class="now-game">' + escape(current.game) + '<span class="inline-platform">' + escape(current.platform) + '</span></p>' + decoration + '<div class="now-bottom"><span class="now-time">' + slotTimeMarkup(current) + ' <span class="muted">· ' + escape(slotDateLabel(current)) + '</span></span><span id="now-remaining">' + (isUnknown ? t('unknownEnd') : '') + '</span></div>' + (isUnknown ? '' : '<div class="now-progress" role="progressbar" aria-label="' + t('gameProgress') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="now-progress"></span></div>') + '</article>';
+      nowCard = '<article class="now-card ' + (isUnknown ? 'is-unknown' : 'is-live') + '"><p class="eyebrow"><span class="live-dot"></span><span>' + (isUnknown ? t('lastScheduledGame') : t('currentGame', { number: current.numberInDay })) + '</span></p><h2>' + prettyParticipant(current.participant) + '</h2><p class="now-game">' + escape(current.game) + '<span class="inline-platform">' + escape(current.platform) + '</span></p><div class="now-bottom"><span class="now-time">' + slotTimeMarkup(current) + ' <span class="muted">· ' + escape(slotDateLabel(current)) + '</span></span><span id="now-remaining">' + (isUnknown ? t('unknownEnd') : '') + '</span></div>' + (isUnknown ? '' : '<div class="now-progress" role="progressbar" aria-label="' + t('gameProgress') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="now-progress"></span></div>') + '</article>';
     } else {
-      const titles = { before: 'beforeTitle', break: 'breakTitle', finished: 'finishedTitle' };
-      const copy = { before: 'beforeCopy', break: 'breakCopy', finished: 'finishedCopy' };
-      const eyebrows = { before: 'beforeEyebrow', break: 'breakEyebrow', finished: 'finishedEyebrow' };
+      const titles = { before: 'beforeTitle', break: 'breakTitle' };
+      const copy = { before: 'beforeCopy', break: 'breakCopy' };
+      const eyebrows = { before: 'beforeEyebrow', break: 'breakEyebrow' };
       nowCard = '<article class="now-card is-idle"><p class="eyebrow">' + t(eyebrows[state.phase]) + '</p><h2>' + t(titles[state.phase]) + '</h2><p class="now-game">' + escape(t(copy[state.phase], { date: state.next ? dateLabel(state.next.start) : '', time: state.next ? timeFormat.format(state.next.start) : '' })) + '</p><div class="now-bottom"><span id="now-remaining"></span><span>' + t('localTime') + '</span></div></article>';
     }
     let nextCard;
     if (state.next) {
       const next = state.next;
-      nextCard = '<article class="next-card"><div class="next-heading"><p class="eyebrow">' + t('nextLevel') + '</p><span id="next-countdown" class="next-countdown"></span></div><h3>' + prettyParticipant(next.participant) + '</h3><p class="next-game">' + escape(next.game) + '</p><div class="next-footer"><span class="next-time">' + escape(timeRange(next)) + (localDate(next.start) !== localDate(Date.now()) || crossesLocalMidnight(next) ? '<br>' + escape(slotDateLabel(next)) : '') + '</span><span>' + badge(next) + '</span><span class="next-arrow" aria-hidden="true">↗</span></div></article>';
+      nextCard = '<article class="next-card"><div class="next-heading"><p class="eyebrow">' + t('nextLevel') + '</p><span id="next-countdown" class="next-countdown"></span></div><h3>' + prettyParticipant(next.participant) + '</h3><p class="next-game">' + escape(next.game) + '</p><div class="next-footer"><span class="next-time">' + escape(timeRange(next)) + (localDate(next.start) !== localDate(Date.now()) || crossesLocalMidnight(next) ? '<br>' + escape(slotDateLabel(next)) : '') + '</span><span>' + badge(next) + '</span></div></article>';
+    } else if (state.pendingDay) {
+      nextCard = '<article class="next-card"><p class="eyebrow">' + t('nextLevel') + '</p>' +
+        '<h3>' + escape(programmeDateFormat.format(state.pendingDay.date)) + '</h3>' +
+        '<p class="next-game">' + t('timePending') + '</p></article>';
     } else {
-      nextCard = '<article class="next-card"><div class="next-heading"><p class="eyebrow">' + t('finalLevel') + '</p><span aria-hidden="true">✦</span></div><h3>' + t('finalTitle') + '</h3><p class="next-game">' + t(isUnknown ? 'finalUnknown' : 'finalCopy') + '</p><div class="next-footer"><span class="next-time">' + pluralGames(schedule.slots.length) + ' · ' + schedule.days.length + ' ' + i18n.plural('days', schedule.days.length) + '</span><span class="next-arrow" aria-hidden="true">♡</span></div></article>';
+      nextCard = '<article class="next-card"><p class="eyebrow">' + t('finalLevel') + '</p>' +
+        '<h3>' + t('finalTitle') + '</h3><p class="next-game">' + t(isUnknown ? 'finalUnknown' : 'finalCopy') + '</p>' +
+        '<div class="next-footer"><span class="next-time">' + pluralGames(schedule.slots.length) + ' · ' +
+        schedule.days.length + ' ' + i18n.plural('days', schedule.days.length) + '</span></div></article>';
     }
     $('broadcast').innerHTML = nowCard + nextCard;
-    $('slot-announcement').textContent = state.current ? t('currentAnnouncement', { number: state.current.numberInDay, participant: state.current.participant, game: state.current.game }) : state.open ? t('unknownAnnouncement', { participant: state.open.participant }) : $('stream-status').textContent + '. ' + $('stream-description').textContent;
-    $('jump-label').textContent = t(state.current ? 'jumpCurrent' : state.open ? 'jumpLast' : state.next ? 'jumpNext' : 'jumpLast');
-    $('jump-live-dot').hidden = !state.current;
-    $('jump-current').disabled = !state.focus;
   }
 
   function renderRow(slot, now) {
     const status = core.slotStatus(slot, state, now);
-    const statusText = { active: '<span class="live-dot"></span><span>' + t('rowNow') + '<br>' + t('rowGame', { number: slot.numberInDay }) + '</span>', open: t('rowUnknown'), past: '<span class="status-check" aria-hidden="true">✓</span>' + t('rowPast'), upcoming: t('rowUpcoming') }[status];
+    const statusText = { active: '<span class="live-dot"></span><span>' + t('rowNow') + ' · ' + t('rowGame', { number: slot.numberInDay }) + '</span>', open: t('rowUnknown'), past: '<span class="status-check" aria-hidden="true">✓</span>' + t('rowPast'), upcoming: t('rowUpcoming') }[status];
     const sub = [];
     const differentDate = localDate(slot.start) !== slot.dayId;
     const crossesMidnight = crossesLocalMidnight(slot);
@@ -184,15 +201,26 @@
     const days = selectedDay === 'all' ? schedule.days : schedule.days.filter(day => day.id === selectedDay);
     let count = 0;
     const content = days.map(day => {
+      const dayTitle = escape(programmeDateFormat.format(day.date));
+      const weekday = escape(weekdayFormat.format(day.date));
+      if (!day.slots.length && !query.trim() && platform === 'all') {
+        return '<article class="date-card"><div><h3><time datetime="' + day.id + '">' + dayTitle + '</time></h3>' +
+          '<p>' + weekday + '</p></div><span class="pending-time" aria-hidden="true">--:--</span>' +
+          '<span class="sr-only">' + t('timePending') + '</span></article>';
+      }
       const visible = core.filterSlots(day.slots, query, platform);
-      count += visible.length;
       if (!visible.length) return '';
-      const dayTitle = programmeDateFormat.format(day.date);
-      return '<div class="day-group">' + (selectedDay === 'all' ? '<h3 class="day-group-title">' + escape(dayTitle) + '<span>' + escape(weekdayFormat.format(day.date)) + '</span></h3>' : '') + '<table class="schedule-table"><caption class="sr-only">' + escape(t('tableCaption', { date: dayTitle })) + '</caption><colgroup><col class="time-col"><col><col class="platform-col"><col class="status-col"></colgroup><thead><tr><th scope="col">' + t('timeColumn') + '</th><th scope="col">' + t('gameColumn') + '</th><th scope="col">' + t('platform') + '</th><th scope="col">' + t('statusColumn') + '</th></tr></thead><tbody>' + visible.map(slot => renderRow(slot, now)).join('') + '</tbody></table></div>';
+      count += visible.length;
+      return '<div class="day-group"><h3 class="day-group-title"><time datetime="' + day.id + '">' + dayTitle + '</time>' +
+        '<span>' + weekday + '</span><span class="day-total">' + pluralGames(visible.length) + '</span></h3>' +
+        '<table class="schedule-table"><caption class="sr-only">' + escape(t('tableCaption', { date: dayTitle })) + '</caption>' +
+        '<thead class="sr-only"><tr><th scope="col">' + t('timeColumn') + '</th><th scope="col">' + t('gameColumn') +
+        '</th><th scope="col">' + t('platform') + '</th><th scope="col">' + t('statusColumn') + '</th></tr></thead>' +
+        '<tbody>' + visible.map(slot => renderRow(slot, now)).join('') + '</tbody></table></div>';
     }).join('');
     $('schedule-content').innerHTML = content;
     $('schedule-content').setAttribute('aria-busy', 'false');
-    $('empty-state').hidden = count > 0;
+    $('empty-state').hidden = !!content;
     $('result-count').textContent = pluralGames(count);
   }
 
@@ -207,7 +235,8 @@
     const newSignature = [state.phase, state.current?.id, state.open?.id, state.next?.id, localDate(now)].join('|');
     if (signature !== newSignature) {
       signature = newSignature;
-      if (!manualDay && state.focus) selectedDay = state.focus.dayId;
+      // Show the full programme until the marathon starts, then follow the current broadcast.
+      if (!manualDay) selectedDay = ['active', 'break', 'unknown'].includes(state.phase) ? state.focus.dayId : 'all';
       renderTabs();
       renderBroadcast();
       renderSchedule();
@@ -232,7 +261,7 @@
     loadFailed = false;
     source = text;
     signature = '';
-    if (selectedDay !== 'all' && !schedule.days.some(day => day.id === selectedDay)) {
+    if (!schedule.slots.length || (selectedDay !== 'all' && !schedule.days.some(day => day.id === selectedDay))) {
       manualDay = false;
       selectedDay = null;
     }
@@ -244,8 +273,14 @@
     const oldPlatform = $('platform').value;
     $('platform').innerHTML = '<option value="all">' + t('allPlatforms') + '</option>' + schedule.platforms.map(platform => '<option value="' + escape(platform) + '">' + escape(platform) + '</option>').join('');
     $('platform').value = schedule.platforms.includes(oldPlatform) ? oldPlatform : 'all';
-    $('day-count').textContent = String(schedule.days.length).padStart(2, '0');
-    $('day-count-label').textContent = i18n.plural('marathonDays', schedule.days.length);
+    const pending = schedule.slots.length === 0;
+    const days = schedule.days.length;
+    $('event-facts').dataset.pending = String(pending);
+    $('day-count').textContent = pending ? days + ' ' + i18n.plural('days', days) : String(days).padStart(2, '0');
+    $('day-count-label').textContent = pending ? t('durationLabel') : i18n.plural('marathonDays', days);
+    $('schedule-time-note').textContent = t(pending ? 'timesPending' : 'timezoneNote');
+    for (const id of ['schedule-toolbar', 'schedule-note', 'closing-note', 'jump-current']) $(id).hidden = pending;
+    if (pending) $('search').value = '';
     $('slot-count').textContent = String(schedule.slots.length).padStart(2, '0');
     $('slot-count-label').textContent = i18n.plural('games', schedule.slots.length);
     $('participant-count').textContent = String(schedule.participantCount).padStart(2, '0');
@@ -263,6 +298,7 @@
   function renderLoadError() {
     $('stream-status').textContent = t('unavailableStatus');
     $('stream-description').textContent = t('unavailableDescription');
+    $('broadcast').hidden = false;
     $('broadcast').innerHTML = '<div class="error-panel"><h3>' + t('errorTitle') + '</h3><p>' + t('errorCopy') + '</p><a href="./Schedule.txt">' + t('openSchedule') + ' ↗</a></div>';
     $('schedule-content').setAttribute('aria-busy', 'false');
     $('jump-current').disabled = true;
@@ -272,9 +308,9 @@
     if (loading) return;
     loading = true;
     try {
-      if (window.location.protocol === 'file:') {
+      if (i18n.isArchive || window.location.protocol === 'file:') {
         applySchedule(config.sourceText);
-        showNotice('localNotice');
+        if (!i18n.isArchive) showNotice('localNotice');
       } else {
         const response = await fetch('./Schedule.txt', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
         if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -325,7 +361,7 @@
   });
   $('jump-current').addEventListener('click', () => {
     if (!state?.focus) return;
-    manualDay = false;
+    manualDay = state.phase === 'finished';
     selectedDay = state.focus.dayId;
     resetFilters();
     renderTabs();
@@ -339,7 +375,7 @@
   });
   document.addEventListener('keydown', event => {
     const editable = event.target.closest('input, textarea, select, [contenteditable]');
-    if (event.key === '/' && !editable && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (event.key === '/' && !$('schedule-toolbar').hidden && !editable && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
       $('search').focus();
     }
