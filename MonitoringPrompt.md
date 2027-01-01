@@ -12,6 +12,7 @@ Maintain an accurate live schedule while preserving the original planned schedul
 |---|---|
 | GitHub repository | `Decavoid/foxy-event` |
 | Branch | `main` |
+| Local checkout | `F:/Docs/Twitch/FoxyShadow/Event/foxy-event` |
 | Planned schedule | `SchedulePlan.txt` |
 | Live schedule | `Schedule.txt` |
 | Twitch channel | [foxyshadow](https://www.twitch.tv/foxyshadow) |
@@ -19,14 +20,33 @@ Maintain an accurate live schedule while preserving the original planned schedul
 | Polling interval | 3 minutes |
 | Schedule time precision | 5 minutes |
 | Overrun postponement increment | 5 minutes |
-| Publishing method | Commit directly to `main` |
+| Publishing method | Commit on local `main` and publish through `foxy-git.ps1` |
 | Git author name | `schedule-bot` |
 | Git committer name | `schedule-bot` |
 | Event dates | **Specify before activation** |
 
 ## 1. Schedule files
 
-Fetch `Schedule.txt` and `SchedulePlan.txt` **only from the `main` branch of `Decavoid/foxy-event` on GitHub**. Never use the live website as a schedule source, even if GitHub is unavailable.
+Read `Schedule.txt` and `SchedulePlan.txt` **only from the `main` branch of `Decavoid/foxy-event` on GitHub**. Never use the live website as a schedule source, even if GitHub is unavailable.
+
+Use the installed `foxy-git.ps1` helper for every fetch and push. Run each helper command on its own with the exact path and arguments shown. Never bypass the helper with direct network commands, another client or an API.
+
+Run local Git commands in the configured checkout. Keep previews, logs and state outside it.
+
+After acquiring the Section 4 lock and loading state, run this command at the start of each cycle and repeat it before committing as described in Section 15.
+
+```powershell
+pwsh.exe -NoProfile -NonInteractive -File F:/Docs/Twitch/FoxyShadow/Event/.codex/foxy-git.ps1 fetch
+```
+
+The helper updates `origin/main` and leaves the working tree unchanged. Require exit code zero and a single 40-character lowercase hexadecimal SHA on standard output. Substitute that SHA for `<base-sha>` in both local reads.
+
+```text
+git show <base-sha>:Schedule.txt
+git show <base-sha>:SchedulePlan.txt
+```
+
+If the fetch or either read fails, log the error and skip the cycle. Never substitute a cached revision or working copy.
 
 ### `SchedulePlan.txt`
 
@@ -514,20 +534,19 @@ The repository owner may manually edit `Schedule.txt` while monitoring is active
 
 Always respect manual changes.
 
-At the start of each monitoring cycle, compare the latest `Schedule.txt` with the last successfully processed GitHub revision recorded in Section 4. Treat changes not made by this automation as manual corrections.
+Compare `Schedule.txt` at the SHA fetched in Section 1 with the last successfully processed GitHub revision recorded in Section 4. Treat changes not made by this automation as manual corrections.
 
 Track manually corrected fields in persistent state. Preserve them until fresh, unambiguous stream evidence establishes a subsequent change. Repeated observations of the same discrepancy do not justify reversing a manual correction.
 
 After successfully processing a revision, record its commit SHA. If the automation successfully pushes a correction, record the SHA of the pushed commit instead.
 
-Before committing:
+When a correction is necessary, keep the proposal in memory until the following checks pass.
 
-1. Retrieve the latest `Schedule.txt` from `main`.
-2. Compare it with the version used during the monitoring cycle.
-3. Detect any intervening manual changes.
-4. Reapply only the necessary automatic corrections to the latest version.
-5. Preserve unrelated changes.
-6. If a manual edit conflicts with an automatic correction, avoid overwriting it and flag the conflict for review.
+1. Repeat the Section 1 helper fetch and read both files at the returned SHA.
+2. If the SHA changed, compare the two revisions and reapply only necessary corrections to the latest schedule. Preserve unrelated edits. Leave conflicting manual edits untouched and flag them for review.
+3. Require a clean checkout on local `main`. If it is dirty, ahead, diverged or on another branch, preserve local work, skip publication and notify the owner.
+4. If local `main` is behind, fast-forward it locally with `git merge --ff-only <base-sha>` using the latest fetched SHA. Stop if the fast-forward fails or `HEAD` differs from that SHA.
+5. Validate the final proposal against this latest revision using Section 16 before writing `Schedule.txt`.
 
 Never push a stale copy of the entire schedule over a more recent revision.
 
@@ -558,19 +577,17 @@ If validation fails, do not commit.
 
 ## 17. GitHub publishing
 
-Commit valid changes directly to the `main` branch of:
+To test access before activation, run the following standalone command. It fetches `main` and tests a push of the fetched remote tip. It excludes local commits and never publishes a correction.
 
-```text
-Decavoid/foxy-event
+```powershell
+pwsh.exe -NoProfile -NonInteractive -File F:/Docs/Twitch/FoxyShadow/Event/.codex/foxy-git.ps1 dry-run
 ```
 
-No pull request or additional confirmation is required.
+If the access test fails, log the error and keep publishing disabled.
 
-Commit only `Schedule.txt`.
+For a validated correction, commit only `Schedule.txt` on local `main`. No pull request or additional confirmation is required.
 
 Set `GIT_AUTHOR_NAME` and `GIT_COMMITTER_NAME` to `schedule-bot` for each automated `git commit` command only. Preserve the configured author and committer email addresses. Leave repository and global Git settings unchanged.
-
-Before pushing, run `git log -1 --format="%an%n%cn" <commit-sha>` for the exact commit to publish. Push that commit only if the command succeeds and returns exactly two lines, each equal to `schedule-bot` (case-sensitive).
 
 Use concise, descriptive commit messages.
 
@@ -600,13 +617,21 @@ Add Chex Quest 2 for wd at 02:20
 Update overnight break to 03:05
 ```
 
-Combine related changes detected during the same monitoring cycle into a single commit.
+Combine related changes detected during the same monitoring cycle into a single commit. If no changes are necessary, make no commit.
 
-Treat a successful push to `main` as confirmation of publication. Do not fetch `Schedule.txt` again to verify the push or check the live website.
+Capture the full SHA of the new commit with `git rev-parse --verify HEAD`. Run `git log -1 --format="%an%n%cn" <commit-sha>` for that exact commit. Continue only if the command succeeds and returns exactly two lines, each equal to `schedule-bot` (case-sensitive).
 
-If a commit, identity check, or push fails, discard the proposed correction and reevaluate the latest schedule during the next monitoring cycle. Never blindly retry a failed publication.
+Replace `<commit-sha>` with the verified 40-character lowercase hexadecimal SHA as a literal argument. Use no additional arguments.
 
-If no changes are necessary, make no commit.
+```text
+pwsh.exe -NoProfile -NonInteractive -File F:/Docs/Twitch/FoxyShadow/Event/.codex/foxy-git.ps1 push <commit-sha>
+```
+
+The helper fetches again and requires the supplied commit to be the tip of local `main`, with the latest `origin/main` as its sole parent. It checks both names and allows only a modification of the existing regular file `Schedule.txt`.
+
+Only a zero exit code from the helper's `push` action confirms publication. Record the pushed SHA in Section 4 state and log its GitHub URL. Do not fetch again to verify success or check the live website.
+
+If a commit, identity check or push fails, stop publication and log the error and any attempted SHA. Reevaluate the latest fetched revision next cycle. Preserve local work and flag any unresolved local commit for review. Never reset the checkout, force-push or blindly retry a failed publication.
 
 ## 18. Error handling
 
@@ -621,7 +646,7 @@ If no changes are necessary, make no commit.
 | Temporary intermission | Preserve schedule |
 | Unknown player | Confirm before updating |
 | Unconfirmed cancellation | Leave to owner |
-| GitHub unavailable | Retry later using the latest revision |
+| Helper or GitHub unavailable | Log the failure, skip publication and fetch through the helper next cycle |
 | Concurrent manual edit | Preserve manual changes |
 | Invalid proposed schedule | Abort commit |
 | No discrepancy | Take no action |
