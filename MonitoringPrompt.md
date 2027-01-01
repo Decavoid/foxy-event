@@ -213,11 +213,13 @@ All published schedule times must be multiples of five minutes.
 
 When a transition is detected:
 
-1. Determine when the previous game was last observed.
-2. Determine when the new game was first observed.
-3. Estimate the transition time using the available observations.
-4. Round the estimated transition time to the nearest five minutes.
-5. Retain the first observation timestamp if confirmation requires another monitoring cycle.
+1. Determine the previous game's last fresh observation timestamp.
+2. Determine the new game's first fresh observation timestamp.
+3. If either timestamp is unavailable or the gap exceeds nine minutes, treat the transition time as uncertain and leave the start time unchanged.
+4. Calculate the midpoint between the two timestamps.
+5. Round the midpoint to the nearest five minutes, rounding exact ties upward.
+
+If confirmation requires another monitoring cycle, retain both original timestamps. Never use the later confirmation timestamp in the calculation.
 
 Examples:
 
