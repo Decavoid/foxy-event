@@ -589,7 +589,7 @@ If no changes are necessary, make no commit.
 
 | Situation | Action |
 |---|---|
-| Stream offline | Skip cycle |
+| Stream offline | Follow the outage rules below |
 | Preview unavailable | Retry download, then skip |
 | Stale preview | Wait for a fresh frame |
 | Unreadable overlay | Wait for another observation |
@@ -601,6 +601,19 @@ If no changes are necessary, make no commit.
 | Concurrent manual edit | Preserve manual changes |
 | Invalid proposed schedule | Abort commit |
 | No discrepancy | Take no action |
+
+During an active broadcasting session, track confirmed offline periods using the persistent state described in Section 4.
+
+- Under 15 minutes, wait silently.
+- At 15 minutes, record the outage in the internal activity log.
+- After 30 minutes, notify the owner once per outage.
+- When the stream returns, clear the outage state and reliably reestablish the current game and player before editing the schedule.
+
+Persist the first offline timestamp and whether the owner has already been notified. Do not carry outages across sessions.
+
+Failed downloads and stale previews alone do not establish that the stream is offline.
+
+Never infer cancellation, a break, or event completion solely from an offline stream.
 
 Never fabricate game names, player names, or start times to resolve missing information.
 
