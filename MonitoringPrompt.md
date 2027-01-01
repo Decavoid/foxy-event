@@ -82,39 +82,49 @@ Assume any live broadcast on the configured Twitch channel during these periods 
 
 Stop monitoring after a confirmed final `Конец`.
 
-On every monitoring cycle, retrieve a fresh Twitch preview image using the following command, substituting the configured channel name.
+On every monitoring cycle, request a 1280×720 Twitch preview using the configured channel name.
 
 ```bash
 CHANNEL="foxyshadow"
 
 curl -fsSL --retry 2 --max-time 20 \
-  "https://static-cdn.jtvnw.net/previews-ttv/live_user_${CHANNEL}-1920x1080.jpg?t=$(date +%s)" \
+  "https://static-cdn.jtvnw.net/previews-ttv/live_user_${CHANNEL}-1280x720.jpg?t=$(date +%s)" \
   -o latest.jpg
 ```
 
 Use a new timestamp for every request to reduce caching.
 
-Verify that the downloaded file is a valid image containing the actual event stream.
+Verify that the image decodes at 1280×720 and shows the actual event stream. If the download fails after retries, the image is invalid, or it shows an offline placeholder, advertisement, or loading screen, skip the cycle without requesting a fallback.
 
-Check for stale previews, offline placeholders, advertisements, loading screens, and failed downloads.
+Calculate SHA-256 fingerprints **only for valid 1280×720 previews**.
 
-Calculate a SHA-256 fingerprint of each valid preview and compare it with the previous valid preview’s fingerprint.
-
-If no previous fingerprint exists, store it as a baseline and skip the cycle.
-
-If the fingerprints match or freshness is otherwise uncertain, skip the cycle. Never use such frames to confirm transitions, advance observation timestamps, or postpone scheduled entries.
-
-If the image is unavailable, stale, or unreadable, skip the current cycle without modifying the schedule.
+1. If there is no previous fingerprint from a verified 1280×720 preview, save the current fingerprint and resolution as the baseline and skip the cycle.
+2. Compare the current fingerprint with the previous 1280×720 fingerprint. Save the current fingerprint even if the overlay proves difficult to read.
+3. If the fingerprints match or freshness is otherwise uncertain, skip the cycle. Never use such frames to confirm transitions, advance observation timestamps, or postpone scheduled entries.
 
 ## 3. Recognize the current game and player
 
-Visually inspect the stream preview.
+Read the overlay on the 1280×720 preview only after it passes the freshness checks in Section 2.
 
 The expected event overlay contains:
 
 - **Top center:** Current player, usually prefixed with `Играет:`.
 - **Top right:** Current game number, usually formatted as `Игра #13`.
 - **Bottom center:** Current game title, including platform.
+
+If the overlay is difficult to read at 1280×720, request a 1920×1080 fallback in the same cycle and save it separately.
+
+```bash
+CHANNEL="foxyshadow"
+
+curl -fsSL --retry 2 --max-time 20 \
+  "https://static-cdn.jtvnw.net/previews-ttv/live_user_${CHANNEL}-1920x1080.jpg?t=$(date +%s)" \
+  -o fallback.jpg
+```
+
+Use the fallback only to clarify text. Verify that it shows the same event scene and agrees with the readable parts of the 1280×720 overlay. If the fallback fails, appears stale, conflicts with the original, or leaves the text unclear, skip the cycle without modifying the schedule.
+
+Treat both images as one observation at the 1280×720 preview’s timestamp. Never fingerprint the fallback, use it to establish freshness, or count it as a second confirmation.
 
 Example:
 
@@ -161,7 +171,7 @@ Maintain persistent monitoring state between cycles, including:
 - First observation time of the current game.
 - Last confirmed transition time.
 - Last independently verified fresh observation timestamp.
-- Previous preview image fingerprint.
+- Previous valid 1280×720 preview fingerprint and its source resolution.
 - Current event day.
 - Pending unconfirmed transitions.
 - Previously completed games.
@@ -213,7 +223,7 @@ Examples of equivalent or potentially corresponding entries:
 Prioritize matching by game title, then player, platform, current position in the event, and neighboring schedule entries.
 
 - Search the current event session first. Exclude previously completed games from normal matching.
-- Treat sequel numbers, Roman numerals, and distinguishing title components as significant. For example, `Mega Man 2` and `Mega Man X2` are different games. If a distinguishing component is unreadable, wait for another fresh frame.
+- Treat sequel numbers, Roman numerals, and distinguishing title components as significant. For example, `Mega Man 2` and `Mega Man X2` are different games. If a distinguishing component remains unreadable after the fallback in Section 3, wait for another fresh frame.
 - Only move a game from another event session when two consecutive fresh observations clearly confirm its full title, player, and platform. Never move it based solely on title similarity.
 
 Account for the possibility that the same player appears multiple times or plays several consecutive games.
@@ -603,9 +613,10 @@ If no changes are necessary, make no commit.
 | Situation | Action |
 |---|---|
 | Stream offline | Follow the outage rules below |
-| Preview unavailable | Retry download, then skip |
+| 1280×720 preview unavailable | Retry download, then skip the cycle |
 | Stale preview | Wait for a fresh frame |
-| Unreadable overlay | Wait for another observation |
+| Overlay difficult to read on a fresh 1280×720 preview | Request the 1920×1080 fallback from Section 3 |
+| Fallback unavailable, inconsistent, or still unreadable | Wait for another fresh observation |
 | Ambiguous game identification | Collect additional evidence |
 | Temporary intermission | Preserve schedule |
 | Unknown player | Confirm before updating |
