@@ -11,54 +11,55 @@
 18:40 - Canmystyle / Darkwing Duck (NES)
 19:30 - Дубдын / Bubble Bobble 2 (NES)
 21:00 - Phobos / Taz in Escape From Mars (SEGA)
-22:00 - retroseryoga1991 / Hook (SNES)
-23:00 - Перерыв
+22:00 - Echo-03 / Jumping Flash (PS1)
+23:15 - Перерыв
 
 -------- 5 января 2027 --------
 
 14:00 - dimazn1 / Impossible Mission (C64)
 14:50 - IncineroarGL / The Adventures of Batman & Robin (SEGA)
 16:20 - EyeZary / DOOM (DOS)
-17:20 - Finnick / World of Illusion Starring Mickey Mouse and Donald Duck (SEGA)
-18:00 - Random_run / Low G Man (NES)
-18:40 - Константин Петрович / Street Of Rage (SEGA)
-19:50 - Pixel_Plex / Robocop 2 (NES)
-20:30 - Mutabor / DuckTales (NES)
-21:15 - VatniyGaming / Zanac Neo (PS1)
-22:15 - Plastilin1985 / Home Alone 2: Lost in New York (NES)
-22:55 - Перерыв
+17:20 - Константин Петрович / Street Of Rage (SEGA)
+18:30 - Random_run / Low G Man (NES)
+19:10 - retroseryoga1991 / Hook (SNES)
+20:10 - Pixel_Plex / Robocop 2 (NES)
+20:50 - Mutabor / DuckTales (NES)
+21:35 - VatniyGaming / Zanac Neo (PS1)
+22:35 - Plastilin1985 / Home Alone 2: Lost in New York (NES)
+23:15 - Перерыв
 
 -------- 6 января 2027 --------
 
 14:00 - cutepais / The Incredible Crash Dummies (NES)
 15:00 - Eyescream / RoboCop 3 (NES)
-15:40 - StripyMonk / Gradius II (NES, Hack)
+15:40 - FREAX / Akumajou Densetsu (Famicom)
 16:40 - kapitanKukan / The Ninja Warriors (SNES)
-18:10 - THE101 / Mike Tyson's Punch-Out (NES)
-18:55 - FCst1 / Camp California (PC Engine CD)
-20:25 - manke_jones / eCDP (Nintendo DS)
-21:25 - Hellcat / Ninja Gaiden (NES)
-21:55 - Bonanchik / Hitler no Fukkatsu: Top Secret (Famicom)
-22:55 - Перерыв
+18:10 - Finnick / World of Illusion Starring Mickey Mouse and Donald Duck (SEGA)
+18:50 - FCst1 / Camp California (PC Engine CD)
+20:20 - manke_jones / eCDP (Nintendo DS)
+21:20 - Призрак Корфский / Makeruna! Makendou 2: Kimero ! Youkai Souridaijin (Super Famicom)
+21:50 - Hellcat / Ninja Gaiden (NES)
+22:20 - Bonanchik / Hitler no Fukkatsu: Top Secret (Famicom)
+23:20 - Перерыв
 
 -------- 8 января 2027 --------
 
-14:00 - markertat / Felix the Сat (NES)
-15:15 - Simon Dark / Ninja Cop Saizou (Famicom)
-15:55 - KEENO / Zanaс (NES)
+15:00 - markertat / Felix the Cat (NES)
+16:15 - Simon Dark / Ninja Cop Saizou (Famicom)
 16:55 - MaxWell & FoxyShadow / Chip ’n Dale Rescue Rangers (NES)
 17:25 - Blaze & Nox Arkana / Teenage Mutant Ninja Turtles III: The Manhattan Project (NES)
 18:55 - Mihaly4 / Dolphin Blue (Arcade)
 19:55 - TiTus / Ninja Gaiden II: The Dark Sword of Chaos (NES)
-21:05 - Призрак Корфский / Makeruna! Makendou 2: Kimero ! Youkai Souridaijin (Super Famicom)
-21:35 - dilat / P.O.W.: Prisoners of War (4-in-1 Select PickUp Hack) (NES, Hack)
-22:55 - Перерыв
+21:05 - KEENO / Zanac (NES)
+22:05 - Алексей Тесла / Bram Stoker’s Dracula (NES)
+22:50 - Гоша Ghost / Incredible Crisis (PS1)
+00:20 - Перерыв
 
 -------- 9 января 2027 --------
 
-18:00 - Neradimo / Mega Man 2 (NES)
-19:00 - ANGEL_UNDEAD / Cross Fire (Famicom)
-19:15 - Matchserz Serxio / The Terminator (SEGA)
+17:45 - Neradimo / Mega Man 2 (NES)
+18:45 - ANGEL_UNDEAD / Cross Fire (Famicom)
+19:00 - THE101 / Mike Tyson's Punch-Out (NES)
 19:45 - CasperRV / Jurassic Park (NES)
 20:45 - Павел Самохин / NARC (NES)
 21:30 - wd / Chex3 (DOS)
@@ -69,13 +70,14 @@
 
 -------- 10 января 2027 --------
 
+14:30 - StripyMonk / Gradius II (NES, Hack)
 15:30 - 8-bit tribute / Contra 4 (Nintendo DS)
 16:30 - Paradox / Dick Tracy (SEGA)
 18:00 - Rubel / Rockin' Kats (NES)
 18:45 - Hit Streaming / Spider-Man: Return of the Sinister Six (NES)
-18:55 - Echo-03 / Jumping Flash (PS1)
-20:10 - Алексей Тесла / Bram Stoker’s Dracula (NES)
-20:55 - CartmanMajima / Spear of Destiny (DOS)
-21:55 - FREAX / Akumajou Densetsu (Famicom)
-22:55 - Гоша Ghost / Incredible Crisis (PS1)
-00:25 - Конец
+18:55 - КотУпульта / Ghoul School (NES)
+19:55 - Matchserz Serxio / The Terminator (SEGA)
+20:25 - dilat / P.O.W.: Prisoners of War (4-in-1 Select PickUp Hack) (NES, Hack)
+21:45 - CartmanMajima / Spear of Destiny (DOS)
+22:45 - Arthur Vin / DuckTales 2 (NES)
+23:45 - Конец
