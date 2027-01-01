@@ -501,6 +501,12 @@ The repository owner may manually edit `Schedule.txt` while monitoring is active
 
 Always respect manual changes.
 
+At the start of each monitoring cycle, compare the latest `Schedule.txt` with the last successfully processed GitHub revision recorded in Section 4. Treat changes not made by this automation as manual corrections.
+
+Track manually corrected fields in persistent state. Preserve them until fresh, unambiguous stream evidence establishes a subsequent change. Repeated observations of the same discrepancy do not justify reversing a manual correction.
+
+After successfully processing a revision, record its commit SHA. If the automation publishes a correction, record the verified published commit SHA instead.
+
 Before committing:
 
 1. Retrieve the latest `Schedule.txt` from `main`.
