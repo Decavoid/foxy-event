@@ -138,6 +138,12 @@ If recognition is uncertain, wait for another frame.
 
 ## 4. Maintain observation history
 
+Before starting each monitoring cycle, acquire an exclusive lock shared across all executions. If the lock is already held, skip the cycle without waiting.
+
+Hold the lock until all monitoring, publishing, and state updates are complete. Release it on every exit, including errors. Enforce a 10-minute execution timeout and terminate an expired execution before releasing its lock.
+
+Ignore observations whose timestamps are earlier than or equal to the last independently verified fresh observation timestamp.
+
 Maintain persistent monitoring state between cycles, including:
 
 - Last successfully observed game.
@@ -551,6 +557,8 @@ Update overnight break to 03:05
 Combine related changes detected during the same monitoring cycle into a single commit.
 
 After committing, verify that the updated file is available on `main`.
+
+If a commit or push fails, discard the proposed correction and reevaluate the latest schedule during the next monitoring cycle. Never blindly retry a failed publication.
 
 If no changes are necessary, make no commit.
 
