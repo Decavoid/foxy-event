@@ -254,18 +254,13 @@ select {
   option:is(:hover, :focus) { background: var(--accent-dim); border-color: var(--accent-border); }
 }
 
-/* The all-days view groups games by date. A single day uses the same grid for its games. */
-.schedule-content {
-  --columns: 3;
-  --column-gap: 24px;
+/* Stack days and games in chronological order, including filtered results. */
+.schedule-content, .schedule-table tbody {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  gap: 10px var(--column-gap);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
 }
-.day-group, .date-card { min-width: 0; }
 .schedule-toolbar:not([hidden]) + .schedule-content { row-gap: 28px; }
-.day-group:only-child, .date-card:only-child { grid-column: 1 / -1; }
 .day-group-title {
   display: flex;
   flex-wrap: wrap;
@@ -306,13 +301,11 @@ select {
 }
 .pending-time { font-size: 32px; min-width: 96px; min-height: 42px; letter-spacing: 2px; }
 .schedule-table { width: 100%; border-spacing: 0; display: block; }
-.schedule-table tbody { display: grid; gap: 10px var(--column-gap); }
-.day-group:only-child tbody { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
 .schedule-table tbody tr {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "time platform" "game game" "details status";
-  gap: 6px 8px;
+  grid-template-columns: clamp(156px, 16vw, 200px) minmax(0, 1fr) 128px 160px;
+  grid-template-areas: "time game platform status" "details game platform status";
+  gap: 4px 20px;
   align-items: center;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -322,12 +315,12 @@ select {
 .schedule-table tr:focus-visible { outline-offset: 2px; }
 .schedule-table td { padding: 0; }
 .schedule-table td:first-child { display: contents; }
-.slot-time { grid-area: time; font-size: 24px; }
+.slot-time { grid-area: time; align-self: end; font-size: 24px; }
 .slot-time time { white-space: nowrap; }
-.slot-subtime { grid-area: details; color: var(--muted); }
+.slot-subtime { grid-area: details; align-self: start; color: var(--muted); }
 .slot-date { color: var(--match-accent); }
-.schedule-table td:nth-child(2) { grid-area: game; align-self: start; padding-block: 2px 4px; }
-.slot-game { color: var(--match-accent); font-size: 30px; }
+.schedule-table td:nth-child(2) { grid-area: game; }
+.slot-game { color: var(--match-accent); font-size: 30px; text-wrap: pretty; }
 .slot-participant { color: var(--text-soft); font-size: 24px; }
 .schedule-table td:nth-child(3) { grid-area: platform; justify-self: end; text-align: right; }
 .platform-tag { margin-left: 8px; color: var(--muted); }
@@ -388,9 +381,6 @@ select {
   .hero { column-gap: 24px; }
   .button { padding-inline: 14px; }
   .event-facts strong { font-size: 32px; }
-  .schedule-content { --columns: 2; --column-gap: 17px; }
-  .day-group:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .day-group:last-child:nth-child(odd) tbody { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   .broadcast { gap: 17px; }
   .broadcast-kitsune { margin: 0; }
 }
@@ -403,6 +393,13 @@ select {
   .event-facts strong { font-size: 28px; }
   .event-facts > div { padding-inline: 8px; }
   .schedule-toolbar { gap: 14px; }
+  .schedule-table tbody tr {
+    grid-template-columns: 136px minmax(0, 1fr) 144px;
+    grid-template-areas: "time game platform" "details game status";
+    column-gap: 12px;
+  }
+  .schedule-table td:nth-child(3) { align-self: end; }
+  .schedule-table td:last-child { align-self: start; }
   .broadcast-kitsune { width: 190px; }
   .closing-note .wrap { flex-wrap: wrap; gap: 12px; }
   .footer-inner { gap: 16px; flex-wrap: wrap; }
@@ -414,7 +411,6 @@ select {
   .hero-date { font-size: 30px; font-size: round(nearest, clamp(30px, 8.8vw, 54px), 2px); line-height: 1; letter-spacing: 0; }
   .hero-actions { justify-self: start; margin-top: 14px; gap: 12px; }
   .hero-actions .button { min-height: 46px; padding-inline: 15px; }
-  .schedule-content { --columns: 1; }
   .broadcast { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .section-heading { gap: 10px 16px; }
   .schedule-info { margin-left: 0; }
@@ -451,7 +447,11 @@ select {
   .main-nav { grid-row: 3; }
   .main-nav, .header-right { min-width: 0; }
   .main-nav { flex-wrap: wrap; }
-  .schedule-table tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+  .schedule-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    grid-template-areas: "time platform" "game game" "details status";
+    gap: 6px 8px;
+  }
   .platform-tag { display: block; margin-top: 3px; }
 }
 @media (max-width: 370px) {
@@ -482,7 +482,7 @@ select {
   .wrap { width: 100%; }
   .hero { display: block; padding-block: 0; }
   h1, h2, .hero-date, .day-group-title { font-size: 16pt; line-height: 1.4; letter-spacing: 0; }
-  .schedule-content, .schedule-table tbody, .day-group:only-child tbody { display: block; }
+  .schedule-content, .schedule-table tbody { display: block; }
   .schedule-section *, .hero * { color: black !important; background: transparent !important; border-color: #aaa !important; }
   .day-group-title { break-after: avoid; margin: 8pt 0; padding: 0; }
   .date-card, .schedule-table tbody tr { break-inside: avoid; padding: 6pt; border: 1px solid #aaa; min-height: auto; }
