@@ -233,7 +233,11 @@ Examples:
 | 19:47 | 19:45 |
 | 23:03 | 23:05 |
 
-Require two consecutive consistent observations when a transition or recognition result is ambiguous. A clearly readable overlay with a consistent game title, player, and changed game number can be accepted immediately.
+Accept a single fresh observation when the game title and player clearly match the expected next entry and the game number follows the previously confirmed number.
+
+Require two consecutive consistent fresh observations for unexpected or ambiguous transitions.
+
+If a game may have been missed between observations, preserve its schedule entry unchanged and flag it for manual review. Do not infer a change in game order solely from missing observations.
 
 Never invent a precise start time when the available evidence is insufficient.
 
