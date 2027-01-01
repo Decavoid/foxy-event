@@ -73,6 +73,12 @@ Example:
 
 ## 2. Retrieve the latest livestream frame
 
+Monitor only on event dates specified in `SchedulePlan.txt`, using Moscow time and allowing scheduled sessions to continue past midnight. Skip all other dates.
+
+Assume any live broadcast on the configured Twitch channel during these periods is the event stream.
+
+Stop monitoring after a confirmed final `Конец`.
+
 On every monitoring cycle, retrieve a fresh Twitch preview image using the following command, substituting the configured channel name.
 
 ```bash
