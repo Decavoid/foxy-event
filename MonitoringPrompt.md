@@ -20,6 +20,7 @@ Maintain an accurate live schedule while preserving the original planned schedul
 | Schedule time precision | 5 minutes |
 | Overrun postponement increment | 5 minutes |
 | Publishing method | Commit directly to `main` |
+| Git author name | `decavoid` |
 | Event dates | **Specify before activation** |
 
 ## 1. Schedule files
@@ -507,6 +508,8 @@ Decavoid/foxy-event
 No pull request or additional confirmation is required.
 
 Commit only `Schedule.txt`.
+
+Explicitly set the Git author name to `decavoid` for every automated commit. Preserve the configured author email. Before pushing, verify that `git log -1 --format=%an` returns exactly `decavoid`. If it differs, correct the author before pushing.
 
 Use concise, descriptive commit messages.
 
