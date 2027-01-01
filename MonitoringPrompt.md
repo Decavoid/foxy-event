@@ -20,7 +20,8 @@ Maintain an accurate live schedule while preserving the original planned schedul
 | Schedule time precision | 5 minutes |
 | Overrun postponement increment | 5 minutes |
 | Publishing method | Commit directly to `main` |
-| Git author name | `foxy-schedule-bot` |
+| Git author name | `schedule-bot` |
+| Git committer name | `schedule-bot` |
 | Event dates | **Specify before activation** |
 
 ## 1. Schedule files
@@ -557,7 +558,9 @@ No pull request or additional confirmation is required.
 
 Commit only `Schedule.txt`.
 
-Explicitly set the Git author name to `foxy-schedule-bot` for every automated commit. Preserve the configured author email. Before pushing, verify that `git log -1 --format=%an` returns exactly `foxy-schedule-bot`. If it differs, correct the author before pushing.
+Set `GIT_AUTHOR_NAME` and `GIT_COMMITTER_NAME` to `schedule-bot` for each automated `git commit` command only. Preserve the configured author and committer email addresses. Leave repository and global Git settings unchanged.
+
+Before pushing, run `git log -1 --format="%an%n%cn" <commit-sha>` for the exact commit to publish. Push that commit only if the command succeeds and returns exactly two lines, each equal to `schedule-bot` (case-sensitive).
 
 Use concise, descriptive commit messages.
 
@@ -591,7 +594,7 @@ Combine related changes detected during the same monitoring cycle into a single 
 
 Treat a successful push to `main` as confirmation of publication. Do not fetch `Schedule.txt` again to verify the push or check the live website.
 
-If a commit or push fails, discard the proposed correction and reevaluate the latest schedule during the next monitoring cycle. Never blindly retry a failed publication.
+If a commit, identity check, or push fails, discard the proposed correction and reevaluate the latest schedule during the next monitoring cycle. Never blindly retry a failed publication.
 
 If no changes are necessary, make no commit.
 
