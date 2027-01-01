@@ -89,6 +89,12 @@ Verify that the downloaded file is a valid image containing the actual event str
 
 Check for stale previews, offline placeholders, advertisements, loading screens, and failed downloads.
 
+Calculate a SHA-256 fingerprint of each valid preview and compare it with the previous valid preview’s fingerprint.
+
+If no previous fingerprint exists, store it as a baseline and skip the cycle.
+
+If the fingerprints match or freshness is otherwise uncertain, skip the cycle. Never use such frames to confirm transitions, advance observation timestamps, or postpone scheduled entries.
+
 If the image is unavailable, stale, or unreadable, skip the current cycle without modifying the schedule.
 
 ## 3. Recognize the current game and player
@@ -139,7 +145,7 @@ Maintain persistent monitoring state between cycles, including:
 - Last observed game number.
 - First observation time of the current game.
 - Last confirmed transition time.
-- Last valid preview timestamp.
+- Last independently verified fresh observation timestamp.
 - Previous preview image fingerprint.
 - Current event day.
 - Pending unconfirmed transitions.
