@@ -309,7 +309,7 @@ Additional rules:
 - Never change the current game's confirmed start time because of an overrun.
 - Only postpone entries when a fresh, reliable frame confirms the previous game is still running.
 - Do not postpone games based solely on an unavailable stream.
-- If an adjustment creates a collision, postpone each affected future entry to at least five minutes after the preceding entry. Perform all calculations using full Moscow timestamps.
+- After postponing an entry, process subsequent entries in order using full Moscow timestamps. Set each start time to `max(existingStart, previousAdjustedStart + 5 minutes)`. Stop at the first unchanged entry or after processing `Перерыв` or `Конец`.
 - Preserve unaffected future entries.
 - Never propagate delays into the next event day automatically.
 
